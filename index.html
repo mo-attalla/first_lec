@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>مدخل إلى تكنولوجيا المعلومات والذكاء الاصطناعي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0c12;
+    --bg2:#0e121b;
+    --panel: rgba(255,255,255,0.045);
+    --panel-strong: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.09);
+    --violet:#8B6BFF;
+    --violet-dim:#6C52C9;
+    --teal:#2FE1B8;
+    --amber:#FFB454;
+    --rose:#FF6B8A;
+    --text:#EEF0F6;
+    --muted:#8B93A9;
+    --muted2:#616B82;
+    --font-ar:'Cairo', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{
+    width:100%;height:100%;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(139,107,255,0.14), transparent 45%),
+      radial-gradient(circle at 88% 82%, rgba(47,225,184,0.10), transparent 42%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-ar);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--violet); color:#fff;}
+  .noise{position:fixed;inset:0;pointer-events:none;opacity:.035;z-index:1;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* ---------- top progress + spine ---------- */
+  .top-progress{position:fixed;top:0;right:0;left:0;height:3px;z-index:50;background:rgba(255,255,255,0.06);}
+  .top-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--violet));transition:width .6s cubic-bezier(.22,.9,.3,1);}
+
+  .spine{position:fixed;top:0;bottom:0;right:26px;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+  .spine-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.18);cursor:pointer;transition:all .35s ease;position:relative;}
+  .spine-dot:hover{background:rgba(255,255,255,0.4);}
+  .spine-dot.active{background:var(--teal);box-shadow:0 0 0 4px rgba(47,225,184,0.15);transform:scale(1.3);}
+  .spine-label{position:absolute;right:22px;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease;direction:ltr;}
+  .spine-dot:hover .spine-label{opacity:1;}
+
+  /* ---------- deck / slides ---------- */
+  .deck{position:fixed;inset:0;z-index:5;}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:8vh 9vw 8vh 6vw;
+    opacity:0; visibility:hidden; pointer-events:none;
+    transform:translateY(26px) scale(.985);
+  }
+  .slide.active{opacity:1; visibility:visible; pointer-events:auto;}
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:var(--font-mono); font-size:12px; letter-spacing:.12em;
+    color:var(--teal); text-transform:uppercase; direction:ltr; margin-bottom:18px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--teal);}
+
+  h1.title-xl{font-size:clamp(2.4rem,5.2vw,4.6rem);font-weight:900;line-height:1.12;letter-spacing:-0.01em;}
+  h2.title-lg{font-size:clamp(1.9rem,3.6vw,3.1rem);font-weight:800;line-height:1.18;margin-bottom:10px;}
+  .subtitle{font-size:clamp(1rem,1.35vw,1.25rem);color:var(--muted);font-weight:400;max-width:760px;line-height:1.75;margin-top:14px;}
+  .accent{color:var(--violet);}
+  .accent-teal{color:var(--teal);}
+  .accent-amber{color:var(--amber);}
+
+  .glass{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:20px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .icon-circle{
+    width:52px;height:52px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(145deg, rgba(139,107,255,.18), rgba(47,225,184,.08));
+    border:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .icon-circle svg{width:26px;height:26px;stroke:var(--text);}
+
+  .grid-cards{display:grid;gap:18px;}
+  .card{
+    padding:24px 22px;
+    display:flex; flex-direction:column; gap:14px;
+    transition:transform .35s ease, border-color .35s ease, background .35s ease;
+  }
+  .card:hover{transform:translateY(-4px); border-color:rgba(139,107,255,.4); background:var(--panel-strong);}
+  .card h3{font-size:1.05rem;font-weight:700;}
+  .card p{font-size:.9rem;color:var(--muted);line-height:1.7;}
+
+  .kicker-num{font-family:var(--font-mono);font-size:11px;color:var(--muted2);direction:ltr;}
+
+  /* buttons / controls */
+  .controls{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:50;
+    display:flex;align-items:center;gap:14px;
+    padding:10px 14px;border-radius:999px;
+  }
+  .ctrl-btn{
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--border);
+    background:rgba(255,255,255,0.04); color:var(--text); cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .25s ease;
+  }
+  .ctrl-btn:hover{background:var(--violet);border-color:var(--violet);transform:scale(1.06);}
+  .ctrl-btn svg{width:18px;height:18px;}
+  .slide-counter{font-family:var(--font-mono);font-size:12px;color:var(--muted);direction:ltr;min-width:52px;text-align:center;}
+
+  /* ============ SLIDE 0 : TITLE ============ */
+  #slide-0{align-items:flex-start;}
+  .title-hero-badge{display:flex;align-items:center;gap:10px;margin-bottom:26px;}
+  .pulse-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(47,225,184,.6);animation:pulse 2s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,225,184,.55);}70%{box-shadow:0 0 0 14px rgba(47,225,184,0);}100%{box-shadow:0 0 0 0 rgba(47,225,184,0);}}
+  .hero-grade{font-family:var(--font-mono);font-size:13px;color:var(--muted);direction:ltr;text-transform:uppercase;letter-spacing:.1em;}
+  .hero-orbit{position:absolute;left:6vw;top:50%;transform:translateY(-50%);width:min(38vw,480px);height:min(38vw,480px);opacity:.9;}
+  .hero-cta{margin-top:44px;display:flex;align-items:center;gap:14px;font-family:var(--font-mono);font-size:12px;color:var(--muted);direction:ltr;}
+
+  /* ============ SLIDE 1: OBJECTIVES ============ */
+  .obj-grid{grid-template-columns:repeat(3,1fr);max-width:1100px;}
+  .obj-card .icon-circle{margin-bottom:2px;}
+  .obj-check{position:absolute;top:18px;left:18px;width:22px;height:22px;border-radius:50%;background:rgba(47,225,184,.15);display:flex;align-items:center;justify-content:center;}
+  .obj-check svg{width:12px;height:12px;stroke:var(--teal);}
+  .card{position:relative;}
+
+  /* ============ SLIDE 2: IT DEFINITION ============ */
+  .split{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center;max-width:1250px;}
+  .field-chip-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;}
+  .field-chip{
+    padding:9px 16px;border-radius:999px;font-size:.85rem;
+    display:flex;align-items:center;gap:8px;
+  }
+  .field-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);}
+  .device-stack{position:relative;height:380px;}
+  .device-card{position:absolute;border-radius:20px;}
+
+  /* ============ SLIDE 3: IMPORTANCE ============ */
+  .importance-grid{grid-template-columns:repeat(5,1fr);max-width:1250px;}
+  .importance-grid .card{align-items:center;text-align:center;padding:28px 16px;}
+
+  /* ============ SLIDE 4: TRANSFORMATION ============ */
+  .compare-wrap{max-width:1150px;}
+  .compare-table{display:grid;grid-template-columns:1fr auto 1fr;gap:0;margin-top:30px;}
+  .compare-col{display:flex;flex-direction:column;gap:14px;}
+  .compare-col.old .compare-head{color:var(--muted);}
+  .compare-col.new .compare-head{color:var(--teal);}
+  .compare-head{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;direction:ltr;text-align:center;}
+  .compare-row{padding:16px 20px;display:flex;align-items:center;gap:12px;font-size:.95rem;}
+  .compare-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 26px;}
+  .arrow-mid{width:1px;height:100%;background:linear-gradient(180deg,transparent,var(--violet),transparent);}
+  .compare-col.old .compare-row{opacity:.75;}
+  .compare-col.new .compare-row{border-color:rgba(47,225,184,.28);}
+
+  /* ============ SLIDE 5: AI DEFINITION ============ */
+  .ai-def-wrap{max-width:1150px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  .brain-visual{position:relative;height:360px;display:flex;align-items:center;justify-content:center;}
+  .quote-card{padding:30px 32px;position:relative;}
+  .quote-card::before{content:"";position:absolute;top:0;right:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--violet),var(--teal));border-radius:0 20px 20px 0;}
+
+  /* ============ SLIDE 6: FLOWCHART ============ */
+  .flow-wrap{max-width:1200px;}
+  .flow-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:40px;flex-wrap:wrap;}
+  .flow-step{padding:22px 20px;min-width:180px;text-align:center;position:relative;}
+  .flow-step .icon-circle{margin:0 auto 12px;}
+  .flow-num{font-family:var(--font-mono);font-size:11px;color:var(--violet);direction:ltr;margin-bottom:6px;}
+  .flow-arrow{color:var(--muted2);flex-shrink:0;}
+  .flow-arrow svg{width:26px;height:26px;}
+  .flow-footer-note{margin-top:36px;text-align:center;font-size:1rem;color:var(--muted);}
+
+  /* ============ SLIDE 7: EXAMPLE ============ */
+  .example-wrap{max-width:1150px;}
+  .example-strip{display:flex;align-items:center;justify-content:center;gap:0;margin-top:36px;}
+  .example-card{padding:26px 24px;text-align:center;width:220px;}
+  .example-card .emoji-box{font-size:2.4rem;margin-bottom:12px;}
+  .example-result{border-color:rgba(47,225,184,.4);}
+  .example-result .badge-result{display:inline-block;margin-top:10px;padding:6px 16px;border-radius:999px;background:rgba(47,225,184,.15);color:var(--teal);font-weight:700;font-size:.9rem;}
+
+  /* ============ SLIDE 8/9/10/11: USE CASES ============ */
+  .uses-grid{grid-template-columns:repeat(3,1fr);max-width:1100px;}
+  .uses-grid.small{grid-template-columns:repeat(3,1fr);max-width:900px;}
+  .domain-header{display:flex;align-items:center;gap:18px;margin-bottom:36px;}
+  .domain-header .icon-circle{width:64px;height:64px;border-radius:18px;}
+  .domain-header .icon-circle svg{width:32px;height:32px;}
+
+  /* ============ SLIDE 12: ETHICS ============ */
+  .ethics-wrap{max-width:1150px;display:grid;grid-template-columns:1fr 1fr;gap:26px;}
+  .ethics-col{padding:30px;}
+  .ethics-col.do{border-color:rgba(47,225,184,.3);}
+  .ethics-col.dont{border-color:rgba(255,107,138,.3);}
+  .ethics-title{display:flex;align-items:center;gap:12px;font-size:1.2rem;font-weight:800;margin-bottom:20px;}
+  .ethics-title.do{color:var(--teal);}
+  .ethics-title.dont{color:var(--rose);}
+  .ethics-item{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:.95rem;border-bottom:1px solid rgba(255,255,255,.06);}
+  .ethics-item:last-child{border-bottom:none;}
+  .ethics-item svg{width:18px;height:18px;flex-shrink:0;}
+  .ethics-item.do-item svg{stroke:var(--teal);}
+  .ethics-item.dont-item svg{stroke:var(--rose);}
+
+  /* ============ SLIDE 13: SUMMARY ============ */
+  .summary-wrap{max-width:1000px;}
+  .summary-list{display:flex;flex-direction:column;gap:14px;margin-top:30px;}
+  .summary-item{display:flex;align-items:center;gap:18px;padding:18px 24px;}
+  .summary-item .num{font-family:var(--font-mono);color:var(--violet);font-size:1.1rem;direction:ltr;width:30px;}
+  .summary-item svg{width:20px;height:20px;stroke:var(--teal);flex-shrink:0;}
+
+  /* ============ SLIDE 14: QUIZ ============ */
+  #slide-14{padding:5vh 7vw;}
+  .quiz-shell{max-width:900px;width:100%;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;}
+  .quiz-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px;}
+  .quiz-progress-bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;}
+  .quiz-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--violet),var(--teal));transition:width .4s ease;}
+  .quiz-meta{display:flex;align-items:center;gap:18px;font-family:var(--font-mono);font-size:12px;color:var(--muted);direction:ltr;white-space:nowrap;}
+  .quiz-timer{display:flex;align-items:center;gap:6px;color:var(--amber);}
+  .quiz-timer svg{width:14px;height:14px;stroke:var(--amber);}
+  .quiz-card{padding:38px 40px;min-height:360px;display:flex;flex-direction:column;}
+  .quiz-qnum{font-family:var(--font-mono);color:var(--violet);font-size:12px;direction:ltr;margin-bottom:14px;}
+  .quiz-question{font-size:1.4rem;font-weight:800;line-height:1.5;margin-bottom:28px;}
+  .quiz-options{display:flex;flex-direction:column;gap:12px;}
+  .quiz-opt{
+    text-align:right; cursor:pointer; padding:16px 18px; border-radius:14px;
+    border:1px solid var(--border); background:rgba(255,255,255,.03);
+    font-family:var(--font-ar); font-size:.98rem; color:var(--text);
+    display:flex; align-items:center; gap:14px; transition:all .25s ease;
+  }
+  .quiz-opt:hover{background:rgba(139,107,255,.1); border-color:var(--violet);}
+  .quiz-opt .opt-letter{
+    width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);
+    display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+    font-size:12px;flex-shrink:0;direction:ltr;
+  }
+  .quiz-opt.correct{background:rgba(47,225,184,.14); border-color:var(--teal);}
+  .quiz-opt.correct .opt-letter{background:var(--teal);color:#06110d;}
+  .quiz-opt.wrong{background:rgba(255,107,138,.12); border-color:var(--rose);}
+  .quiz-opt.wrong .opt-letter{background:var(--rose);color:#1a0509;}
+  .quiz-opt.disabled{pointer-events:none;opacity:.55;}
+  .quiz-opt.disabled.correct, .quiz-opt.disabled.wrong{opacity:1;}
+  .quiz-explain{margin-top:18px;padding:14px 18px;border-radius:12px;font-size:.88rem;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid var(--border);display:none;}
+  .quiz-explain.show{display:block;}
+  .quiz-footer{display:flex;justify-content:space-between;align-items:center;margin-top:26px;}
+  .quiz-score{font-family:var(--font-mono);font-size:13px;color:var(--muted);direction:ltr;}
+  .quiz-next-btn{
+    padding:12px 28px;border-radius:999px;border:none;cursor:pointer;
+    background:linear-gradient(90deg,var(--violet),var(--teal)); color:#080910;font-weight:800;
+    font-family:var(--font-ar); font-size:.95rem;
+    opacity:0;pointer-events:none;transition:opacity .3s ease;
+  }
+  .quiz-next-btn.show{opacity:1;pointer-events:auto;}
+
+  .quiz-start, .quiz-result{max-width:640px;margin:0 auto;text-align:center;}
+  .quiz-result{display:none;}
+  .quiz-result .score-big{font-family:var(--font-mono);font-size:5rem;font-weight:700;background:linear-gradient(90deg,var(--violet),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;}
+  .quiz-start-btn{
+    margin-top:30px;padding:16px 46px;border-radius:999px;border:none;cursor:pointer;
+    background:linear-gradient(90deg,var(--violet),var(--teal)); color:#080910;font-weight:800;
+    font-family:var(--font-ar); font-size:1.05rem;
+  }
+
+  /* responsive */
+  @media (max-width:1000px){
+    .split, .ai-def-wrap, .ethics-wrap{grid-template-columns:1fr;}
+    .obj-grid, .uses-grid, .importance-grid{grid-template-columns:repeat(2,1fr);}
+    .compare-table{grid-template-columns:1fr;gap:20px;}
+    .compare-mid{flex-direction:row;padding:6px 0;}
+    .arrow-mid{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--violet),transparent);}
+    .spine{display:none;}
+    .hero-orbit{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="top-progress"><div class="top-progress-fill" id="topProgress"></div></div>
+
+<nav class="spine" id="spine"></nav>
+
+<main class="deck" id="deck">
+
+  <!-- ============ SLIDE 0 — TITLE ============ -->
+  <section class="slide" id="slide-0" data-title="Intro">
+    <svg class="hero-orbit" viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="150" stroke="url(#g1)" stroke-width="1" opacity="0.5"/>
+      <circle cx="200" cy="200" r="110" stroke="var(--violet)" stroke-width="1" opacity="0.35"/>
+      <circle cx="200" cy="200" r="70" stroke="var(--teal)" stroke-width="1" opacity="0.4"/>
+      <circle class="orb1" cx="350" cy="200" r="7" fill="var(--teal)"/>
+      <circle class="orb2" cx="200" cy="90" r="5" fill="var(--violet)"/>
+      <circle class="orb3" cx="130" cy="310" r="4" fill="var(--amber)"/>
+      <circle cx="200" cy="200" r="3" fill="var(--text)"/>
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="400" y2="400"><stop stop-color="#8B6BFF"/><stop offset="1" stop-color="#2FE1B8"/></linearGradient></defs>
+    </svg>
+    <div class="title-hero-badge">
+      <span class="pulse-dot"></span>
+      <span class="hero-grade">Grade 11 · Second Secondary Baccalaureate</span>
+    </div>
+    <h1 class="title-xl reveal-up">مدخل إلى<br><span class="accent">تكنولوجيا المعلومات</span><br>و<span class="accent-teal">الذكاء الاصطناعي</span></h1>
+    <p class="subtitle reveal-up">الدرس الأول — الصف الثاني الثانوي (البكالوريا)</p>
+    <div class="hero-cta reveal-up">
+      <span>PRESS →</span><span>·</span><span>60 MIN SESSION</span><span>·</span><span>15 SECTIONS</span>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 1 — OBJECTIVES ============ -->
+  <section class="slide" id="slide-1" data-title="Objectives">
+    <span class="eyebrow">01 · Lesson Goals</span>
+    <h2 class="title-lg">أهداف الدرس</h2>
+    <p class="subtitle" style="margin-bottom:8px;">في نهاية الحصة هيكون الطالب عرف:</p>
+    <div class="grid-cards obj-grid" style="margin-top:20px;">
+      <div class="card glass obj-card"><div class="obj-check">✓</div><div class="icon-circle">${ICON_INFO}</div><h3>يعني إيه تكنولوجيا المعلومات</h3></div>
+      <div class="card glass obj-card"><div class="obj-check">✓</div><div class="icon-circle">${ICON_SHIFT}</div><h3>يعني إيه التحول المجتمعي</h3></div>
+      <div class="card glass obj-card"><div class="obj-check">✓</div><div class="icon-circle">${ICON_BRAIN}</div><h3>يعني إيه الذكاء الاصطناعي</h3></div>
+      <div class="card glass obj-card"><div class="obj-check">✓</div><div class="icon-circle">${ICON_FLOW}</div><h3>الذكاء الاصطناعي بيشتغل إزاي</h3></div>
+      <div class="card glass obj-card"><div class="obj-check">✓</div><div class="icon-circle">${ICON_APPS}</div><h3>أشهر استخداماته</h3></div>
+      <div class="card glass obj-card"><div class="obj-check">✓</div><div class="icon-circle">${ICON_SHIELD}</div><h3>أخلاقيات استخدامه</h3></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2 — IT DEFINITION ============ -->
+  <section class="slide" id="slide-2" data-title="What is IT">
+    <div class="split">
+      <div>
+        <span class="eyebrow">02 · Foundations</span>
+        <h2 class="title-lg">تكنولوجيا المعلومات</h2>
+        <p class="subtitle">تكنولوجيا المعلومات هي استخدام أجهزة زي الكمبيوتر والموبايل والإنترنت عشان نجمع البيانات ونخزنها ونعالجها ونشاركها مع غيرنا.</p>
+        <p class="subtitle" style="margin-top:6px;">دلوقتي بقت تكنولوجيا المعلومات موجودة في كل حاجة تقريبًا:</p>
+        <div class="field-chip-row">
+          <div class="field-chip glass"><span class="dot"></span>التعليم</div>
+          <div class="field-chip glass"><span class="dot"></span>المستشفيات</div>
+          <div class="field-chip glass"><span class="dot"></span>البنوك</div>
+          <div class="field-chip glass"><span class="dot"></span>الشركات</div>
+          <div class="field-chip glass"><span class="dot"></span>التطبيقات</div>
+          <div class="field-chip glass"><span class="dot"></span>الإنترنت</div>
+        </div>
+      </div>
+      <div class="device-stack">
+        <div class="device-card glass" style="width:78%;height:230px;top:10%;right:0;padding:26px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div class="icon-circle">${ICON_COMPUTER}</div>
+          <div><div class="kicker-num">DEVICE / 01</div><h3 style="margin-top:6px;">كمبيوتر</h3></div>
+        </div>
+        <div class="device-card glass" style="width:58%;height:180px;bottom:8%;left:0;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div class="icon-circle">${ICON_MOBILE}</div>
+          <div><div class="kicker-num">DEVICE / 02</div><h3 style="margin-top:6px;">موبايل</h3></div>
+        </div>
+        <div class="device-card glass" style="width:44%;height:130px;top:2%;left:6%;padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div class="icon-circle" style="width:40px;height:40px;">${ICON_CLOUD}</div>
+          <h3 style="font-size:.9rem;">الإنترنت</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3 — IMPORTANCE ============ -->
+  <section class="slide" id="slide-3" data-title="Why it matters">
+    <span class="eyebrow">03 · Why It Matters</span>
+    <h2 class="title-lg">أهمية تكنولوجيا المعلومات</h2>
+    <p class="subtitle">بتساعد على:</p>
+    <div class="grid-cards importance-grid" style="margin-top:26px;">
+      <div class="card glass"><div class="icon-circle">${ICON_CLOCK}</div><h3>توفير الوقت</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_BOLT}</div><h3>سرعة إنجاز الشغل</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_DB}</div><h3>حفظ البيانات</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_CHAT}</div><h3>سهولة التواصل</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_STAR}</div><h3>تحسين الخدمات</h3></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 — TRANSFORMATION ============ -->
+  <section class="slide" id="slide-4" data-title="Digital Shift">
+    <div class="compare-wrap">
+      <span class="eyebrow">04 · Digital Shift</span>
+      <h2 class="title-lg">التحول المجتمعي</h2>
+      <p class="subtitle">مع تطور التكنولوجيا، حياتنا اتغيرت بشكل كبير. بقينا نقدر نعمل أغلب خدماتنا باستخدام الموبايل أو الإنترنت — وده اسمه <span class="accent-teal" style="font-weight:700;">التحول الرقمي</span> أو التحول المجتمعي.</p>
+      <div class="compare-table">
+        <div class="compare-col old">
+          <div class="compare-head">قديمًا</div>
+          <div class="compare-row glass">${ICON_BANK} الذهاب للبنك</div>
+          <div class="compare-row glass">${ICON_BOOK} شراء الكتب</div>
+          <div class="compare-row glass">${ICON_CAR} طلب تاكسي</div>
+          <div class="compare-row glass">${ICON_CARD} دفع الفواتير</div>
+        </div>
+        <div class="compare-mid"><div class="arrow-mid"></div></div>
+        <div class="compare-col new">
+          <div class="compare-head">حاليًا</div>
+          <div class="compare-row glass">${ICON_PHONE_PAY} InstaPay</div>
+          <div class="compare-row glass">${ICON_TABLET} PDF Books</div>
+          <div class="compare-row glass">${ICON_MAP} Uber</div>
+          <div class="compare-row glass">${ICON_CARD} الدفع الإلكتروني</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5 — AI DEFINITION ============ -->
+  <section class="slide" id="slide-5" data-title="What is AI">
+    <div class="ai-def-wrap">
+      <div>
+        <span class="eyebrow">05 · Meet AI</span>
+        <h2 class="title-lg">الذكاء الاصطناعي</h2>
+        <div class="quote-card glass" style="margin-top:22px;">
+          <p style="font-size:1.15rem;line-height:1.85;font-weight:500;">الذكاء الاصطناعي هو تقنية بتخلي البرامج <span class="accent-teal">تتعلم من البيانات</span> وتحللها وتساعد في حل المشكلات واتخاذ القرارات.</p>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:20px;">
+          <div class="glass" style="padding:16px 20px;flex:1;">
+            <div class="kicker-num">✕ NOT</div>
+            <p style="margin-top:6px;font-weight:600;">مش بيفكر زي الإنسان</p>
+          </div>
+          <div class="glass" style="padding:16px 20px;flex:1;border-color:rgba(47,225,184,.35);">
+            <div class="kicker-num" style="color:var(--teal);">✓ IS</div>
+            <p style="margin-top:6px;font-weight:600;">بيتعلم من البيانات</p>
+          </div>
+        </div>
+      </div>
+      <div class="brain-visual">
+        <svg viewBox="0 0 300 300" width="100%" height="100%" fill="none">
+          <circle cx="150" cy="150" r="95" stroke="var(--border)" stroke-width="1"/>
+          <g id="brainNodes"></g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6 — HOW AI WORKS (FLOWCHART) ============ -->
+  <section class="slide" id="slide-6" data-title="How AI Works">
+    <div class="flow-wrap">
+      <span class="eyebrow">06 · The Pipeline</span>
+      <h2 class="title-lg" style="text-align:center;">كيف يعمل الذكاء الاصطناعي؟</h2>
+      <div class="flow-row">
+        <div class="flow-step glass"><div class="flow-num">STEP 01</div><div class="icon-circle">${ICON_DB}</div><h3>جمع البيانات</h3></div>
+        <div class="flow-arrow">${ICON_ARROW}</div>
+        <div class="flow-step glass"><div class="flow-num">STEP 02</div><div class="icon-circle">${ICON_BRAIN}</div><h3>التعلم</h3></div>
+        <div class="flow-arrow">${ICON_ARROW}</div>
+        <div class="flow-step glass"><div class="flow-num">STEP 03</div><div class="icon-circle">${ICON_CHART}</div><h3>تحليل البيانات</h3></div>
+        <div class="flow-arrow">${ICON_ARROW}</div>
+        <div class="flow-step glass"><div class="flow-num">STEP 04</div><div class="icon-circle">${ICON_CHECK_CIRC}</div><h3>اتخاذ القرار</h3></div>
+      </div>
+      <p class="flow-footer-note">كل ما البيانات تكون <span class="accent-teal" style="font-weight:700;">أكتر وأدق</span>... كل ما النتيجة تكون <span class="accent" style="font-weight:700;">أفضل</span>.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7 — SIMPLE EXAMPLE ============ -->
+  <section class="slide" id="slide-7" data-title="Cat Example">
+    <div class="example-wrap">
+      <span class="eyebrow">07 · A Simple Example</span>
+      <h2 class="title-lg" style="text-align:center;">مثال بسيط</h2>
+      <div class="example-strip">
+        <div class="example-card glass"><div class="emoji-box">🐱🐱🐱</div><p style="color:var(--muted);font-size:.85rem;">نعرض آلاف صور لقطط</p></div>
+        <div class="flow-arrow">${ICON_ARROW}</div>
+        <div class="example-card glass"><div class="emoji-box">${ICON_BRAIN_BIG}</div><p style="color:var(--muted);font-size:.85rem;">الذكاء الاصطناعي يتعلم شكل القطة</p></div>
+        <div class="flow-arrow">${ICON_ARROW}</div>
+        <div class="example-card glass"><div class="emoji-box">🖼️</div><p style="color:var(--muted);font-size:.85rem;">يشوف صورة جديدة</p></div>
+        <div class="flow-arrow">${ICON_ARROW}</div>
+        <div class="example-card glass example-result"><div class="emoji-box">🐈</div><p style="color:var(--muted);font-size:.85rem;">يحلل ويقرر</p><div class="badge-result">"دي قطة"</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 8 — EVERYDAY USES ============ -->
+  <section class="slide" id="slide-8" data-title="Everyday AI">
+    <div class="domain-header"><div class="icon-circle">${ICON_APPS}</div><div><span class="eyebrow" style="margin:0;">08 · In Daily Life</span><h2 class="title-lg" style="margin:0;">استخدامات الذكاء الاصطناعي</h2></div></div>
+    <div class="grid-cards uses-grid">
+      <div class="card glass"><div class="icon-circle">${ICON_CHAT}</div><h3>ChatGPT</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_MAP}</div><h3>Google Maps</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_FACE}</div><h3>Face Unlock</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_PLAY}</div><h3>YouTube</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_FILM}</div><h3>Netflix</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_TRANSLATE}</div><h3>Google Translate</h3></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 9 — EDUCATION ============ -->
+  <section class="slide" id="slide-9" data-title="AI in Education">
+    <div class="domain-header"><div class="icon-circle">${ICON_BOOK}</div><div><span class="eyebrow" style="margin:0;">09 · Domain</span><h2 class="title-lg" style="margin:0;">في التعليم</h2></div></div>
+    <div class="grid-cards uses-grid small">
+      <div class="card glass"><div class="icon-circle">${ICON_BOOK}</div><h3>شرح الدروس</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_TRANSLATE}</div><h3>الترجمة</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_CHECK_CIRC}</div><h3>حل الأسئلة</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_BRAIN}</div><h3>المساعدة في التعلم</h3></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 10 — MEDICINE ============ -->
+  <section class="slide" id="slide-10" data-title="AI in Medicine">
+    <div class="domain-header"><div class="icon-circle">${ICON_MED}</div><div><span class="eyebrow" style="margin:0;">10 · Domain</span><h2 class="title-lg" style="margin:0;">في الطب</h2></div></div>
+    <div class="grid-cards uses-grid small">
+      <div class="card glass"><div class="icon-circle">${ICON_XRAY}</div><h3>تحليل الأشعة</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_MED}</div><h3>اكتشاف الأمراض</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_HEART}</div><h3>متابعة المرضى</h3></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 11 — INDUSTRY ============ -->
+  <section class="slide" id="slide-11" data-title="AI in Industry">
+    <div class="domain-header"><div class="icon-circle">${ICON_FACTORY}</div><div><span class="eyebrow" style="margin:0;">11 · Domain</span><h2 class="title-lg" style="margin:0;">في الصناعة</h2></div></div>
+    <div class="grid-cards uses-grid small">
+      <div class="card glass"><div class="icon-circle">${ICON_ROBOT}</div><h3>الروبوتات</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_LINE}</div><h3>خطوط الإنتاج</h3></div>
+      <div class="card glass"><div class="icon-circle">${ICON_CHECK_CIRC}</div><h3>مراقبة الجودة</h3></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 12 — ETHICS ============ -->
+  <section class="slide" id="slide-12" data-title="Ethics">
+    <span class="eyebrow">12 · Responsible Use</span>
+    <h2 class="title-lg">أخلاقيات استخدام الذكاء الاصطناعي</h2>
+    <div class="ethics-wrap" style="margin-top:24px;">
+      <div class="ethics-col glass do">
+        <div class="ethics-title do">${ICON_CHECK_CIRC} لازم</div>
+        <div class="ethics-item do-item">${ICON_CHECK} نحترم خصوصية الناس</div>
+        <div class="ethics-item do-item">${ICON_CHECK} نتأكد من صحة المعلومات</div>
+        <div class="ethics-item do-item">${ICON_CHECK} نستخدمه في التعلم</div>
+        <div class="ethics-item do-item">${ICON_CHECK} نستخدمه بشكل مسؤول</div>
+      </div>
+      <div class="ethics-col glass dont">
+        <div class="ethics-title dont">${ICON_X_CIRC} مينفعش</div>
+        <div class="ethics-item dont-item">${ICON_X} الغش</div>
+        <div class="ethics-item dont-item">${ICON_X} سرقة المحتوى</div>
+        <div class="ethics-item dont-item">${ICON_X} نشر الأخبار الكاذبة</div>
+        <div class="ethics-item dont-item">${ICON_X} الصور والفيديوهات المزيفة</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 13 — SUMMARY ============ -->
+  <section class="slide" id="slide-13" data-title="Summary">
+    <div class="summary-wrap">
+      <span class="eyebrow">13 · Recap</span>
+      <h2 class="title-lg">ملخص الدرس</h2>
+      <div class="summary-list">
+        <div class="summary-item glass"><span class="num">01</span>${ICON_CHECK} عرفنا يعني إيه تكنولوجيا المعلومات</div>
+        <div class="summary-item glass"><span class="num">02</span>${ICON_CHECK} عرفنا يعني إيه التحول المجتمعي</div>
+        <div class="summary-item glass"><span class="num">03</span>${ICON_CHECK} عرفنا يعني إيه الذكاء الاصطناعي</div>
+        <div class="summary-item glass"><span class="num">04</span>${ICON_CHECK} عرفنا بيشتغل إزاي</div>
+        <div class="summary-item glass"><span class="num">05</span>${ICON_CHECK} شوفنا أشهر استخداماته</div>
+        <div class="summary-item glass"><span class="num">06</span>${ICON_CHECK} عرفنا أخلاقيات استخدامه</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 14 — QUIZ ============ -->
+  <section class="slide" id="slide-14" data-title="Quiz">
+    <div class="quiz-shell">
+
+      <div class="quiz-start" id="quizStart">
+        <span class="eyebrow" style="justify-content:center;">14 · Knowledge Check</span>
+        <h2 class="title-lg">جاهزين للاختبار؟</h2>
+        <p class="subtitle" style="margin:16px auto 0;">10 أسئلة اختيار من متعدد على كل حاجة اتعلمناها النهاردة.</p>
+        <button class="quiz-start-btn" id="startQuizBtn">ابدأ الاختبار</button>
+      </div>
+
+      <div id="quizPlay" style="display:none;">
+        <div class="quiz-header">
+          <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+          <div class="quiz-meta">
+            <span id="quizQCount">1 / 10</span>
+            <span class="quiz-timer">${ICON_TIMER}<span id="quizTimer">20</span>s</span>
+          </div>
+        </div>
+        <div class="quiz-card glass">
+          <div class="quiz-qnum" id="quizQNum">QUESTION 01</div>
+          <div class="quiz-question" id="quizQuestion"></div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-explain" id="quizExplain"></div>
+        </div>
+        <div class="quiz-footer">
+          <div class="quiz-score">SCORE: <span id="quizScoreLive">0</span> / 10</div>
+          <button class="quiz-next-btn" id="quizNextBtn">السؤال التالي</button>
+        </div>
+      </div>
+
+      <div class="quiz-result" id="quizResult">
+        <span class="eyebrow" style="justify-content:center;">RESULT</span>
+        <div class="score-big"><span id="finalScore">0</span>/10</div>
+        <h2 class="title-lg" id="resultTitle" style="margin-top:10px;">أحسنت!</h2>
+        <p class="subtitle" style="margin:10px auto 0;" id="resultSub">لقد أنهيت الدرس الأول بنجاح.</p>
+        <button class="quiz-start-btn" id="retryQuizBtn" style="margin-top:26px;">إعادة الاختبار</button>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<div class="controls glass">
+  <button class="ctrl-btn" id="nextBtn" title="التالي">${ICON_CHEV_L}</button>
+  <span class="slide-counter" id="slideCounter">01 / 15</span>
+  <button class="ctrl-btn" id="prevBtn" title="السابق">${ICON_CHEV_R}</button>
+</div>
+
+<script>
+/* =====================================================
+   ICON REPLACEMENT (avoids gigantic literal HTML above)
+   ===================================================== */
+</script>
+
+<script>
+(function(){
+  const ICONS = {
+    ICON_INFO:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.6" fill="currentColor"/></svg>`,
+    ICON_SHIFT:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>`,
+    ICON_BRAIN:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0-1 5.6 3 3 0 0 0 2 5.2h2V4Z"/><path d="M15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 1 5.6 3 3 0 0 1-2 5.2h-2V4Z"/></svg>`,
+    ICON_FLOW:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></svg>`,
+    ICON_APPS:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+    ICON_SHIELD:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg>`,
+    ICON_COMPUTER:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>`,
+    ICON_MOBILE:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 19h2"/></svg>`,
+    ICON_CLOUD:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 1 1 .7-7.94A5.5 5.5 0 0 1 18 12.5 3.5 3.5 0 0 1 17.5 18H7Z"/></svg>`,
+    ICON_CLOCK:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+    ICON_BOLT:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>`,
+    ICON_DB:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>`,
+    ICON_CHAT:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4V5Z"/></svg>`,
+    ICON_STAR:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.9 6.3.7-4.7 4.4 1.2 6.3L12 17.3 6.5 20.3l1.2-6.3-4.7-4.4 6.3-.7L12 3Z"/></svg>`,
+    ICON_BANK:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6M4 10h16v9H4v-9Z"/><path d="M8 13v4M12 13v4M16 13v4"/></svg>`,
+    ICON_BOOK:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>`,
+    ICON_CAR:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2-6h14l2 6M3 13v5h2M19 18h2v-5M5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm14 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M3 13h18"/></svg>`,
+    ICON_CARD:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9.5h18"/></svg>`,
+    ICON_PHONE_PAY:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 8h4M10 12l1.5 1.5L14 10"/></svg>`,
+    ICON_TABLET:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 17h6"/></svg>`,
+    ICON_MAP:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>`,
+    ICON_ARROW:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>`,
+    ICON_CHART:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
+    ICON_CHECK_CIRC:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3L16 10"/></svg>`,
+    ICON_X_CIRC:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>`,
+    ICON_CHECK:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+    ICON_X:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+    ICON_FACE:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M20 8V6a2 2 0 0 0-2-2h-2M20 16v2a2 2 0 0 1-2 2h-2"/><circle cx="9" cy="11" r="0.8" fill="currentColor"/><circle cx="15" cy="11" r="0.8" fill="currentColor"/><path d="M9 15c1 1 5 1 6 0"/></svg>`,
+    ICON_PLAY:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5-4.5-2.5Z" fill="currentColor" stroke="none"/></svg>`,
+    ICON_FILM:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>`,
+    ICON_TRANSLATE:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h11M8 3v2M6 5c0 4 2.5 7 6 8M11 5c-.6 3-2.5 6-6 8"/><path d="m14 21 4-9 4 9M15.5 18h5"/></svg>`,
+    ICON_MED:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v4h4v4h-4v4h-4v-4H6V7h4V3Z"/><path d="M8 21h8"/></svg>`,
+    ICON_XRAY:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/><circle cx="12" cy="12" r="2"/></svg>`,
+    ICON_HEART:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 5c-2.5 4.5-9.5 9-9.5 9Z"/><path d="M6 11h3l1.5-3L12 14l1.5-3H18"/></svg>`,
+    ICON_FACTORY:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V11l6 4v-4l6 4V7l6 4v10H3Z"/></svg>`,
+    ICON_ROBOT:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="10" rx="2"/><path d="M12 9V5M9 5h6"/><circle cx="9.5" cy="14" r="1"/><circle cx="14.5" cy="14" r="1"/><path d="M3 13v3M21 13v3"/></svg>`,
+    ICON_LINE:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/></svg>`,
+    ICON_TIMER:`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 3h6"/></svg>`,
+    ICON_CHEV_L:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>`,
+    ICON_CHEV_R:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`,
+    ICON_BRAIN_BIG:`🧠`
+  };
+  document.body.innerHTML = document.body.innerHTML.replace(/\$\{(ICON_[A-Z_]+)\}/g, (m,k)=> ICONS[k] ?? '');
+})();
+</script>
+
+<script>
+/* =====================================================
+   SLIDE NAVIGATION
+   ===================================================== */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const total = slides.length;
+let current = 0;
+
+const spine = document.getElementById('spine');
+slides.forEach((s,i)=>{
+  const dot = document.createElement('div');
+  dot.className='spine-dot' + (i===0?' active':'');
+  dot.innerHTML = `<span class="spine-label">${String(i+1).padStart(2,'0')} · ${s.dataset.title||''}</span>`;
+  dot.addEventListener('click', ()=>goTo(i));
+  spine.appendChild(dot);
+});
+const dots = Array.from(spine.children);
+
+function updateChrome(){
+  document.getElementById('topProgress').style.width = ((current)/(total-1)*100)+'%';
+  document.getElementById('slideCounter').textContent = String(current+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  dots.forEach((d,i)=> d.classList.toggle('active', i===current));
+}
+
+function animateIn(slide){
+  const els = slide.querySelectorAll('.eyebrow, h1, h2, .subtitle, .card, .glass, .compare-row, .flow-step, .example-card, .field-chip, .summary-item, .ethics-item, .device-card');
+  gsap.killTweensOf(els);
+  gsap.fromTo(els, {opacity:0, y:22}, {opacity:1, y:0, duration:.6, stagger:0.045, ease:'power3.out', overwrite:true});
+}
+
+function goTo(i){
+  if(i<0 || i>=total || i===current && slides[i].classList.contains('active')) { if(i<0||i>=total) return; }
+  slides[current].classList.remove('active');
+  current = i;
+  const s = slides[current];
+  s.classList.add('active');
+  updateChrome();
+  requestAnimationFrame(()=>animateIn(s));
+  if(current===0) initHero();
+  if(current===5) initBrainNodes();
+}
+
+document.getElementById('nextBtn').addEventListener('click', ()=> goTo(Math.min(current+1,total-1)));
+document.getElementById('prevBtn').addEventListener('click', ()=> goTo(Math.max(current-1,0)));
+
+document.addEventListener('keydown', (e)=>{
+  if(['ArrowLeft','PageDown',' '].includes(e.key)) { goTo(Math.min(current+1,total-1)); }
+  else if(['ArrowRight','PageUp'].includes(e.key)) { goTo(Math.max(current-1,0)); }
+  else if(e.key==='Home') goTo(0);
+  else if(e.key==='End') goTo(total-1);
+});
+
+let touchX=null;
+document.addEventListener('touchstart', e=> touchX = e.touches[0].clientX);
+document.addEventListener('touchend', e=>{
+  if(touchX===null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if(Math.abs(dx) > 60){ dx<0 ? goTo(Math.min(current+1,total-1)) : goTo(Math.max(current-1,0)); }
+  touchX=null;
+});
+
+/* init first slide */
+updateChrome();
+animateIn(slides[0]);
+
+/* ---------- hero floating orbit ---------- */
+function initHero(){
+  gsap.to('.orb1', {rotation:360, transformOrigin:'-150px -0px', duration:14, repeat:-1, ease:'none'});
+  gsap.to('.orb2', {rotation:360, transformOrigin:'0px 110px', duration:10, repeat:-1, ease:'none'});
+  gsap.to('.orb3', {rotation:-360, transformOrigin:'70px -110px', duration:18, repeat:-1, ease:'none'});
+}
+initHero();
+
+/* ---------- brain nodes (slide 5) ---------- */
+function initBrainNodes(){
+  const g = document.getElementById('brainNodes');
+  if(!g || g.dataset.built) return;
+  g.dataset.built='1';
+  const pts=[];
+  for(let i=0;i<10;i++){
+    const a = (i/10)*Math.PI*2;
+    const r = 60 + (i%3)*14;
+    pts.push([150+Math.cos(a)*r, 150+Math.sin(a)*r]);
+  }
+  let html='';
+  pts.forEach((p,i)=>{
+    pts.forEach((p2,j)=>{
+      if(j>i && Math.random()>0.6){
+        html+=`<line x1="${p[0]}" y1="${p[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="var(--violet)" stroke-width="0.6" opacity="0.25"/>`;
+      }
+    });
+  });
+  pts.forEach((p,i)=>{
+    html+=`<circle class="bnode" cx="${p[0]}" cy="${p[1]}" r="4" fill="${i%3===0?'var(--teal)':'var(--violet)'}" opacity="0.9"/>`;
+  });
+  g.innerHTML = html;
+  gsap.to('.bnode', {scale:1.4, transformOrigin:'center', duration:1.2, repeat:-1, yoyo:true, stagger:{each:0.15, repeat:-1}, ease:'sine.inOut'});
+}
+
+/* =====================================================
+   QUIZ ENGINE
+   ===================================================== */
+const QUESTIONS = [
+  {
+    q:"تكنولوجيا المعلومات هي استخدام أجهزة زي الكمبيوتر والموبايل والإنترنت من أجل إيه؟",
+    options:["جمع البيانات وتخزينها ومعالجتها ومشاركتها","اللعب فقط طول الوقت","مشاهدة الأفلام فقط","لا شيء مما سبق"],
+    correct:0,
+    explain:"تكنولوجيا المعلومات بتُستخدم عشان نجمع البيانات ونخزنها ونعالجها ونشاركها مع غيرنا."
+  },
+  {
+    q:"من فوائد تكنولوجيا المعلومات؟",
+    options:["إبطاء إنجاز الشغل","توفير الوقت وسرعة إنجاز الشغل","تعقيد التواصل بين الناس","زيادة فقدان البيانات"],
+    correct:1,
+    explain:"تكنولوجيا المعلومات بتساعد على توفير الوقت، سرعة إنجاز الشغل، حفظ البيانات، سهولة التواصل، وتحسين الخدمات."
+  },
+  {
+    q:"إيه اسم التغيير اللي حصل في حياتنا بسبب استخدام الموبايل والإنترنت في أغلب خدماتنا؟",
+    options:["الذكاء الاصطناعي","تحليل البيانات","التحول الرقمي (التحول المجتمعي)","لا شيء مما سبق"],
+    correct:2,
+    explain:"ده اسمه التحول الرقمي أو التحول المجتمعي — بقينا نقدر نعمل أغلب خدماتنا باستخدام الموبايل أو الإنترنت."
+  },
+  {
+    q:"في التحول المجتمعي، بدل ما كنا نروح البنك، بقينا نستخدم إيه؟",
+    options:["Netflix","Uber","InstaPay","PDF Books"],
+    correct:2,
+    explain:"قديمًا كنا بنروح البنك، وحاليًا بقينا نستخدم InstaPay."
+  },
+  {
+    q:"الذكاء الاصطناعي هو تقنية بتخلي البرامج تعمل إيه؟",
+    options:["تفكر تمامًا زي الإنسان","تتعلم من البيانات وتحللها وتساعد في اتخاذ القرارات","تشتغل من غير أي بيانات خالص","لا شيء مما سبق"],
+    correct:1,
+    explain:"الذكاء الاصطناعي بيتعلم من البيانات ويحللها ويساعد في حل المشكلات واتخاذ القرارات — وهو مش بيفكر زي الإنسان."
+  },
+  {
+    q:"إيه الترتيب الصحيح لخطوات عمل الذكاء الاصطناعي؟",
+    options:["التعلم ← جمع البيانات ← اتخاذ القرار ← تحليل البيانات","جمع البيانات ← التعلم ← تحليل البيانات ← اتخاذ القرار","اتخاذ القرار ← تحليل البيانات ← التعلم ← جمع البيانات","تحليل البيانات ← اتخاذ القرار ← جمع البيانات ← التعلم"],
+    correct:1,
+    explain:"الخطوات هي: جمع البيانات، ثم التعلم، ثم تحليل البيانات، ثم اتخاذ القرار."
+  },
+  {
+    q:"في مثال صور القطط، بعد ما الذكاء الاصطناعي اتعلم شكل القطة وشاف صورة جديدة، هو بيعمل إيه؟",
+    options:["يتجاهل الصورة","يقول: دي قطة","يمسح الصورة","يطلب صور تانية بس"],
+    correct:1,
+    explain:"بعد ما يشوف صورة جديدة، الذكاء الاصطناعي بيحللها ويقول: \"دي قطة\"."
+  },
+  {
+    q:"أي من التالي من استخدامات الذكاء الاصطناعي في حياتنا اليومية؟",
+    options:["ChatGPT فقط","Google Maps فقط","كل ما سبق (ChatGPT, Google Maps, Netflix...)","لا شيء مما سبق"],
+    correct:2,
+    explain:"من استخداماته في حياتنا اليومية: ChatGPT، Google Maps، Face Unlock، YouTube، Netflix، Google Translate."
+  },
+  {
+    q:"من استخدامات الذكاء الاصطناعي في مجال الطب؟",
+    options:["خطوط الإنتاج","تحليل الأشعة واكتشاف الأمراض","الترجمة","الروبوتات الصناعية"],
+    correct:1,
+    explain:"في الطب، بيُستخدم الذكاء الاصطناعي في تحليل الأشعة، اكتشاف الأمراض، ومتابعة المرضى."
+  },
+  {
+    q:"إيه اللي لازم نعمله عشان نستخدم الذكاء الاصطناعي بشكل أخلاقي؟",
+    options:["نشر الأخبار الكاذبة","احترام خصوصية الناس والتأكد من صحة المعلومات","سرقة المحتوى","الغش في الامتحانات"],
+    correct:1,
+    explain:"لازم نحترم خصوصية الناس، نتأكد من صحة المعلومات، ونستخدمه في التعلم بشكل مسؤول. مينفعش الغش أو سرقة المحتوى أو نشر الأخبار الكاذبة."
+  }
+];
+
+let qIndex=0, score=0, timerInterval=null, timeLeft=20, answered=false;
+
+const quizStart = document.getElementById('quizStart');
+const quizPlay = document.getElementById('quizPlay');
+const quizResult = document.getElementById('quizResult');
+
+document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
+document.getElementById('retryQuizBtn').addEventListener('click', ()=>{
+  qIndex=0; score=0;
+  quizResult.style.display='none';
+  startQuiz();
+});
+document.getElementById('quizNextBtn').addEventListener('click', ()=>{
+  qIndex++;
+  if(qIndex>=QUESTIONS.length){ endQuiz(); } else { renderQuestion(); }
+});
+
+function startQuiz(){
+  quizStart.style.display='none';
+  quizResult.style.display='none';
+  quizPlay.style.display='block';
+  qIndex=0; score=0;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered=false;
+  clearInterval(timerInterval);
+  const item = QUESTIONS[qIndex];
+  document.getElementById('quizQNum').textContent = 'QUESTION ' + String(qIndex+1).padStart(2,'0');
+  document.getElementById('quizQCount').textContent = (qIndex+1)+' / '+QUESTIONS.length;
+  document.getElementById('quizQuestion').textContent = item.q;
+  document.getElementById('quizScoreLive').textContent = score;
+  document.getElementById('quizProgressFill').style.width = (qIndex/QUESTIONS.length*100)+'%';
+  document.getElementById('quizExplain').classList.remove('show');
+  document.getElementById('quizExplain').textContent='';
+  document.getElementById('quizNextBtn').classList.remove('show');
+
+  const optWrap = document.getElementById('quizOptions');
+  optWrap.innerHTML='';
+  const letters=['أ','ب','ج','د'];
+  item.options.forEach((opt,i)=>{
+    const div = document.createElement('div');
+    div.className='quiz-opt';
+    div.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    div.addEventListener('click', ()=> selectAnswer(i));
+    optWrap.appendChild(div);
+  });
+
+  gsap.fromTo('#quizOptions .quiz-opt', {opacity:0, y:14}, {opacity:1, y:0, duration:.4, stagger:.06, ease:'power2.out'});
+
+  timeLeft=20;
+  document.getElementById('quizTimer').textContent = timeLeft;
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    document.getElementById('quizTimer').textContent = Math.max(timeLeft,0);
+    if(timeLeft<=0){ clearInterval(timerInterval); if(!answered) selectAnswer(-1); }
+  },1000);
+}
+
+function selectAnswer(i){
+  if(answered) return;
+  answered=true;
+  clearInterval(timerInterval);
+  const item = QUESTIONS[qIndex];
+  const opts = document.querySelectorAll('#quizOptions .quiz-opt');
+  opts.forEach((o,idx)=>{
+    o.classList.add('disabled');
+    if(idx===item.correct) o.classList.add('correct');
+    if(idx===i && i!==item.correct) o.classList.add('wrong');
+  });
+  if(i===item.correct){ score++; }
+  document.getElementById('quizScoreLive').textContent = score;
+  const explainEl = document.getElementById('quizExplain');
+  explainEl.textContent = item.explain;
+  explainEl.classList.add('show');
+  document.getElementById('quizNextBtn').classList.add('show');
+  document.getElementById('quizNextBtn').textContent = qIndex===QUESTIONS.length-1 ? 'عرض النتيجة' : 'السؤال التالي';
+}
+
+function endQuiz(){
+  quizPlay.style.display='none';
+  quizResult.style.display='block';
+  document.getElementById('finalScore').textContent = score;
+  const title = document.getElementById('resultTitle');
+  const sub = document.getElementById('resultSub');
+  if(score>=8){ title.textContent='ممتاز! 🏆'; sub.textContent='فهمت الدرس بشكل رائع.'; }
+  else if(score>=5){ title.textContent='أحسنت! 👏'; sub.textContent='مجهود جيد، راجع النقاط اللي فاتتك.'; }
+  else{ title.textContent='محتاج مراجعة 📘'; sub.textContent='راجع الدرس تاني مع المعلم.'; }
+  gsap.fromTo('#quizResult', {opacity:0, scale:.92}, {opacity:1, scale:1, duration:.6, ease:'back.out(1.7)'});
+  if(score>=6 && window.confetti){
+    const duration = 2200;
+    const end = Date.now()+duration;
+    (function frame(){
+      confetti({particleCount:4, angle:60, spread:65, origin:{x:0}, colors:['#8B6BFF','#2FE1B8','#FFB454']});
+      confetti({particleCount:4, angle:120, spread:65, origin:{x:1}, colors:['#8B6BFF','#2FE1B8','#FFB454']});
+      if(Date.now()<end) requestAnimationFrame(frame);
+    })();
+  }
+}
+</script>
+
+</body>
+</html>
